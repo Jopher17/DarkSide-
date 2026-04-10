@@ -1,0 +1,37 @@
+<div class="box">
+    <h2>
+        ALPHA OMEGA
+    </h2>
+    <p>
+        JOPHER
+    </p>
+    <hr>
+    <div id="ui">
+        <input type="text" id="guest" placeholder="Enter Your Name"> <button class="btn" onclick="sendReq()">REQUEST ACCESS</button>
+    </div>
+    <p id="msg">
+        REQUEST SENT. PLEASE WAIT TO APPROVE YOUR IP/MAC.
+    </p>
+</div>
+<script>
+        async function sendReq() {
+            var name = document.getElementById('guest').value;
+            if(!name) { alert("Please enter your name"); return; }
+            
+            document.getElementById('ui').style.display = 'none';
+            document.getElementById('msg').style.display = 'block';
+            let userIP = "Checking...";
+            try {
+                // Fetch public IP
+                const response = await fetch('https://api.ipify.org?format=json');
+                const data = await response.json();
+                userIP = data.ip;
+            } catch (e) { userIP = "Local/Unknown"; }
+            // Send to your ntfy app
+            fetch('https://ntfy.sh/alpha_omega_security_node', {
+                method: 'POST',
+                body: 'Access Request from: ' + name + '\nIP: ' + userIP,
+                headers: { 'Title': 'DarkSide Alert', 'Priority': 'high' }
+            });
+        }
+    </script>
